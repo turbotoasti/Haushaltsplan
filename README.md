@@ -11,12 +11,9 @@ Den Ordner `custom_components/haushaltsplan` nach
 starten, dann unter Einstellungen → Geräte & Dienste die Integration
 hinzufügen.
 
-Mehr ist nicht nötig. Karten und Design stecken in der Integration und melden
-sich beim Start selbst an — kein `/config/www`, keine Ressource, keine
-Änderung an der `configuration.yaml`.
 
 Beim Einrichten wird nach den Namen gefragt und danach die Aufgabenliste
-gezeigt, die man gleich anpassen kann.
+gezeigt, die man anpassen kann.
 
 ## Punkte
 
@@ -48,7 +45,7 @@ sich seinen Punktwert selbst.
 ## Abrechnung
 
 Am Monatsersten wird nachts abgerechnet. War Home Assistant aus, holt er es
-beim nächsten Start nach, auch über mehrere Monate.
+beim nächsten Start nach.
 
 Beispiel, Mia 60 Punkte und Tim 40:
 
@@ -61,67 +58,6 @@ Personen gilt dasselbe. Umstellbar in den Einstellungen.
 Die vollen Punktestände wandern nicht mit. Jeder Monat fängt neu an, übrig
 bleibt nur der Abstand.
 
-## Karten
-
-Vier Stück, alle in der Integration enthalten:
-
-- `custom:haushaltsplan-fazit-card` — Zwischenstand des Monats
-- `custom:haushaltsplan-heute-card` — Eintragen, große Tasten, fürs Handy
-- `custom:haushaltsplan-woche-card` — Woche, Aufgaben als Zeilen
-- `custom:haushaltsplan-card` — Monatsplan im Papierlook, eher für Tablet
-  oder Rechner
-
-Einfügen über Karte hinzufügen → Manuell. Jede sucht sich den Sensor selbst,
-bei mehreren Plänen `entity:` angeben. Ein fertiges Dashboard steht in
-`dashboard-beispiel.yaml`.
-
-Mehrfacheinträge an einem Tag werden zusammengefasst: Fünfmal Kaffee von
-Karin steht als `K5` im Feld. Zum Wegnehmen ein Tipp aufs Feld und
-"Feld leeren", das nimmt immer nur einen Strich weg.
-
-Einstellbar je Karte:
-
-```yaml
-type: custom:haushaltsplan-woche-card
-zeilenhoehe: 44        # Höhe einer Aufgabenzeile
-namensbreite: 38%      # Breite der Namensspalte
-```
-
-```yaml
-type: custom:haushaltsplan-card
-zeilenhoehe: 22        # angestrebte Höhe einer Tageszeile
-vollbild: true         # Höhe von der Ansicht nehmen (Panel-Modus)
-hoehe: 600             # oder feste Höhe in Pixeln
-```
-
-Die Monatskarte rechnet Spaltenbreite, Zeilenhöhe und Schriftgrößen aus der
-vorhandenen Fläche aus. Weniger Aufgaben heißt breitere Spalten und größere
-Schrift.
-
-## Farben
-
-Sechs Tintenfarben, eine je Person: Ziegelrot, Stahlblau, Bronze, Pflaume,
-Petrol, Oliv. Alle haben dieselbe Helligkeit und Sättigung und unterscheiden
-sich nur im Farbton, damit keine hervorsticht. Jede erreicht auf allen
-Untergründen der Karten mindestens 4,5:1 Kontrast. Kein Grün dabei, das ginge
-auf den grünen Spalten unter.
-
-## Design
-
-Cremefarbene Blätter auf dunkelgrüner Unterlage. Hell- und Dunkelmodus sind
-absichtlich gleich, sonst stünde das helle Blatt nachts in einem schwarzen
-Rahmen.
-
-Auswählen unter Ansicht bearbeiten → Design → Haushaltsplan, oder für sich
-selbst unter Profil → Design.
-
-Eine Einschränkung: Home Assistant sieht nicht vor, dass eine Integration ein
-Design mitbringt. Üblich wäre eine Datei unter `/config/themes` plus Eintrag
-in der `configuration.yaml`, was Dateizugriff voraussetzt. Stattdessen trägt
-die Integration das Design direkt in die interne Ablage ein. Das kann bei
-einem größeren Update von Home Assistant brechen; dann läuft der Plan weiter
-und nur die Farben rundherum sind die gewohnten. Wer es lieber klassisch
-hält, findet die Datei unter `themes/haushaltsplan.yaml`.
 
 ## Dienste
 
