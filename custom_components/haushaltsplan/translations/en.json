@@ -1,0 +1,110 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Step 1 of 2: Who takes part?",
+        "description": "One person per line, at least two, at most six. The first letter is used as the mark in the plan. Everything can be changed later. {fehler}",
+        "data": {
+          "personen_text": "People"
+        }
+      },
+      "aufgaben": {
+        "title": "Step 2 of 2: Do these tasks fit?",
+        "description": "One task per line as \"Name = points\". Change a line for different points, add a line for a new task, remove a line to drop one.\n\nTo change later: Settings → Devices & Services → Haushaltsplan → Configure. {fehler}",
+        "data": {
+          "tasks_text": "Tasks and points"
+        }
+      }
+    },
+    "error": {
+      "personen_fehler": "The list of people could not be parsed.",
+      "name_leer": "The name must not be empty.",
+      "namen_gleich": "The names must be different.",
+      "aufgaben_fehler": "The task list could not be parsed."
+    },
+    "abort": {
+      "single_instance_allowed": "A household plan already exists."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Household plan settings",
+        "description": "People: one per line. Tasks: one per line as \"Name = points\". Existing entries keep their original value. {fehler}",
+        "data": {
+          "personen_text": "People (one per line)",
+          "tasks_text": "Tasks and points",
+          "carry_mode": "Carry-over into the next month"
+        }
+      }
+    },
+    "error": {
+      "personen_fehler": "The list of people could not be parsed.",
+      "aufgaben_fehler": "The task list could not be parsed."
+    }
+  },
+  "selector": {
+    "carry_mode": {
+      "options": {
+        "loser_negative": "Leader starts at 0, everyone else starts with their deficit",
+        "split": "Zero point at the average: above it start positive, below it negative"
+      }
+    }
+  },
+  "services": {
+    "eintragen": {
+      "name": "Add entry",
+      "description": "Record a completed task for a person.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Name or mark of the person."
+        },
+        "aufgabe": {
+          "name": "Task",
+          "description": "Task name, for example Kochen."
+        },
+        "anzahl": {
+          "name": "Count",
+          "description": "How many times the task was done."
+        },
+        "datum": {
+          "name": "Date",
+          "description": "Only for adding entries afterwards. Defaults to today."
+        }
+      }
+    },
+    "entfernen": {
+      "name": "Clear cell",
+      "description": "Delete a single entry on a given day.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Without this, the most recent entry in that cell is deleted."
+        },
+        "aufgabe": {
+          "name": "Task",
+          "description": "Task name."
+        },
+        "datum": {
+          "name": "Date",
+          "description": "Day the entry sits on."
+        }
+      }
+    },
+    "rueckgaengig": {
+      "name": "Undo",
+      "description": "Delete the most recent entry.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Without this, the overall last entry is deleted."
+        }
+      }
+    },
+    "monat_abschliessen": {
+      "name": "Close month",
+      "description": "Settle the current month right away and build the carry-over. Otherwise happens automatically at the start of each month."
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Schritt 1 von 2: Wer macht mit?",
+        "description": "Eine Person je Zeile, mindestens zwei, höchstens sechs. Der Anfangsbuchstabe wird als Kürzel im Plan benutzt. Alles lässt sich später jederzeit ändern. {fehler}",
+        "data": {
+          "personen_text": "Personen"
+        }
+      },
+      "aufgaben": {
+        "title": "Schritt 2 von 2: Passen diese Aufgaben?",
+        "description": "Eine Aufgabe je Zeile als \"Name = Punkte\". Halbe Punkte als 0,5 schreiben. Zeile ändern = andere Punkte, Zeile dazu = neue Aufgabe, Zeile weg = Aufgabe entfällt.\n\nSpäter ändern: Einstellungen → Geräte & Dienste → Haushaltsplan → Konfigurieren. {fehler}",
+        "data": {
+          "tasks_text": "Aufgaben und Punkte"
+        }
+      }
+    },
+    "error": {
+      "personen_fehler": "Die Personenliste konnte nicht gelesen werden.",
+      "name_leer": "Der Name darf nicht leer sein.",
+      "namen_gleich": "Die Namen müssen sich unterscheiden.",
+      "aufgaben_fehler": "Die Aufgabenliste konnte nicht gelesen werden."
+    },
+    "abort": {
+      "single_instance_allowed": "Es gibt bereits einen Haushaltsplan."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Haushaltsplan-Einstellungen",
+        "description": "Personen: eine je Zeile. Aufgaben: eine je Zeile als \"Name = Punkte\", halbe Punkte als 0,5.\n\nUmbenennen behält die Punkte der Person. Ein neuer Name am Ende kommt als neue Person dazu. Schon eingetragene Punkte bleiben unverändert, auch wenn du Punktwerte änderst. {fehler}",
+        "data": {
+          "personen_text": "Personen (eine je Zeile)",
+          "tasks_text": "Aufgaben und Punkte",
+          "carry_mode": "Übertrag in den nächsten Monat"
+        }
+      }
+    },
+    "error": {
+      "personen_fehler": "Die Personenliste konnte nicht gelesen werden.",
+      "aufgaben_fehler": "Die Aufgabenliste konnte nicht gelesen werden."
+    }
+  },
+  "selector": {
+    "carry_mode": {
+      "options": {
+        "loser_negative": "Führende Person startet bei 0, alle anderen mit ihrem Rückstand im Minus",
+        "split": "Nullpunkt beim Durchschnitt: über dem Schnitt im Plus, darunter im Minus"
+      }
+    }
+  },
+  "services": {
+    "eintragen": {
+      "name": "Eintragen",
+      "description": "Eine erledigte Aufgabe für eine Person eintragen.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Name oder Kürzel der Person."
+        },
+        "aufgabe": {
+          "name": "Aufgabe",
+          "description": "Name der Aufgabe, zum Beispiel Kochen."
+        },
+        "anzahl": {
+          "name": "Anzahl",
+          "description": "Wie oft die Aufgabe gemacht wurde."
+        },
+        "datum": {
+          "name": "Datum",
+          "description": "Nur zum Nachtragen. Ohne Angabe wird heute genommen."
+        }
+      }
+    },
+    "entfernen": {
+      "name": "Feld leeren",
+      "description": "Einen einzelnen Eintrag an einem bestimmten Tag löschen.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Ohne Angabe wird der jüngste Eintrag an dieser Stelle gelöscht."
+        },
+        "aufgabe": {
+          "name": "Aufgabe",
+          "description": "Name der Aufgabe."
+        },
+        "datum": {
+          "name": "Datum",
+          "description": "Tag, an dem der Eintrag steht."
+        }
+      }
+    },
+    "rueckgaengig": {
+      "name": "Rückgängig",
+      "description": "Den zuletzt gemachten Eintrag löschen.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Ohne Angabe wird der insgesamt letzte Eintrag gelöscht."
+        }
+      }
+    },
+    "monat_abschliessen": {
+      "name": "Monat abschließen",
+      "description": "Den laufenden Monat sofort abrechnen und den Übertrag bilden. Passiert sonst automatisch am Monatsanfang."
+    }
+  }
+}

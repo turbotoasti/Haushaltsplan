@@ -1,0 +1,16 @@
+# Zeilenenden festlegen. Ohne das macht Git auf Windows aus jedem
+# Zeilenende CRLF - das Shell-Skript liesse sich auf dem Pi dann nicht
+# mehr ausfuehren ("bad interpreter").
+* text=auto
+
+*.sh    text eol=lf
+*.py    text eol=lf
+*.js    text eol=lf
+*.json  text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.md    text eol=lf
+
+# Windows-Skripte behalten Windows-Zeilenenden
+*.ps1   text eol=crlf
+*.cmd   text eol=crlf

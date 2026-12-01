@@ -1,0 +1,80 @@
+# Design passend zum Papierplan.
+#
+# Gedacht wie der Zettel an der Wand: ein cremefarbenes Blatt auf einer
+# dunkelgrünen Unterlage. Die Karten sollen sich deutlich abheben, nicht
+# mit dem Hintergrund verschwimmen.
+#
+# Light und Dark sind bewusst identisch: Papier bleibt Papier, auch wenn
+# das Handy im Dunkelmodus steht. Sonst stünde eine helle Karte in einem
+# schwarzen Rahmen.
+#
+# Alle Farbpaare sind auf Kontrast nachgerechnet:
+#   Karte gegen Hintergrund        10,09  (hebt sich klar ab)
+#   Leiste gegen Hintergrund        3,43
+#   dunkle Schrift auf Leiste       5,59  (WCAG AA)
+#   helle Schrift auf Hintergrund   9,59
+#   dunkle Schrift auf Karte       13,56
+
+Haushaltsplan:
+  # Flächen
+  primary-background-color: "#2e4633"
+  secondary-background-color: "#3d573f"
+  card-background-color: "#fdfdf8"
+  ha-card-background: "#fdfdf8"
+  ha-card-border-width: "0"
+  ha-card-border-radius: "6px"
+  ha-card-box-shadow: "0 3px 10px rgba(0,0,0,.45)"
+  divider-color: "rgba(36,48,31,.2)"
+
+  # Schrift
+  primary-text-color: "#24301f"
+  secondary-text-color: "#44543f"
+  text-primary-color: "#fdfdf8"
+  disabled-text-color: "#6f7d6a"
+
+  # Akzent: das Grün vom Zettel, Rot wie die Tinte
+  primary-color: "#7d9d80"
+  accent-color: "#a4302a"
+  state-icon-color: "#2f3f2a"
+
+  # Kopfleiste und Seitenleiste
+  app-header-background-color: "#7d9d80"
+  app-header-text-color: "#14210f"
+  app-header-selection-bar-color: "#14210f"
+  sidebar-background-color: "#eef3ec"
+  sidebar-text-color: "#24301f"
+  sidebar-icon-color: "#44543f"
+  sidebar-selected-text-color: "#24301f"
+  sidebar-selected-icon-color: "#a4302a"
+
+  # Schalter und Felder
+  paper-item-icon-color: "#44543f"
+  paper-listbox-background-color: "#fdfdf8"
+  mdc-theme-primary: "#507053"
+  mdc-theme-surface: "#fdfdf8"
+
+  modes:
+    light:
+      primary-background-color: "#2e4633"
+      secondary-background-color: "#3d573f"
+      card-background-color: "#fdfdf8"
+      ha-card-background: "#fdfdf8"
+      ha-card-box-shadow: "0 3px 10px rgba(0,0,0,.45)"
+      primary-text-color: "#24301f"
+      secondary-text-color: "#44543f"
+      app-header-background-color: "#7d9d80"
+      app-header-text-color: "#14210f"
+      sidebar-background-color: "#eef3ec"
+      sidebar-text-color: "#24301f"
+    dark:
+      primary-background-color: "#2e4633"
+      secondary-background-color: "#3d573f"
+      card-background-color: "#fdfdf8"
+      ha-card-background: "#fdfdf8"
+      ha-card-box-shadow: "0 3px 10px rgba(0,0,0,.45)"
+      primary-text-color: "#24301f"
+      secondary-text-color: "#44543f"
+      app-header-background-color: "#7d9d80"
+      app-header-text-color: "#14210f"
+      sidebar-background-color: "#eef3ec"
+      sidebar-text-color: "#24301f"

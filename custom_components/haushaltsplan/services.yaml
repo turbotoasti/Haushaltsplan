@@ -1,0 +1,51 @@
+eintragen:
+  fields:
+    person:
+      required: true
+      example: Karin
+      selector:
+        text:
+    aufgabe:
+      required: true
+      example: Kochen
+      selector:
+        text:
+    anzahl:
+      required: false
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box
+    datum:
+      required: false
+      selector:
+        date:
+
+entfernen:
+  fields:
+    person:
+      required: false
+      example: Karin
+      selector:
+        text:
+    aufgabe:
+      required: true
+      example: Kochen
+      selector:
+        text:
+    datum:
+      required: true
+      selector:
+        date:
+
+rueckgaengig:
+  fields:
+    person:
+      required: false
+      example: Karin
+      selector:
+        text:
+
+monat_abschliessen:

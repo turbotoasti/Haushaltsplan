@@ -1,0 +1,78 @@
+# Beispiel-Ansicht für den Haushaltsplan.
+#
+# Einfügen unter: Dashboard bearbeiten -> drei Punkte oben rechts ->
+# Rohkonfigurationseditor. Die Entitäts-IDs unten gehen von den Namen
+# "Karin" und "Tim" aus - eigene Namen entsprechend ersetzen.
+# Nachsehen unter Entwicklerwerkzeuge -> Zustände.
+
+views:
+  - title: Haushalt
+    path: haushalt
+    icon: mdi:broom
+    cards:
+      - type: glance
+        title: Punktestand
+        columns: 3
+        entities:
+          - entity: sensor.haushaltsplan_punkte_karin
+            name: Karin
+          - entity: sensor.haushaltsplan_punkte_tim
+            name: Tim
+          - entity: sensor.haushaltsplan_differenz
+            name: Abstand
+
+      - type: entities
+        title: Karin trägt ein
+        show_header_toggle: false
+        entities:
+          - button.haushaltsplan_kochen_karin
+          - button.haushaltsplan_spulmaschine_karin
+          - button.haushaltsplan_kaffee_karin
+          - button.haushaltsplan_waschmaschine_karin
+          - button.haushaltsplan_mull_karin
+          - button.haushaltsplan_badezimmer_karin
+          - button.haushaltsplan_staubsaugen_karin
+          - button.haushaltsplan_oberflachen_wischen_karin
+          - button.haushaltsplan_fenster_putzen_karin
+          - button.haushaltsplan_boden_wischen_karin
+          - button.haushaltsplan_einkaufen_karin
+          - type: divider
+          - button.haushaltsplan_ruckgangig_karin
+
+      - type: entities
+        title: Tim trägt ein
+        show_header_toggle: false
+        entities:
+          - button.haushaltsplan_kochen_tim
+          - button.haushaltsplan_spulmaschine_tim
+          - button.haushaltsplan_kaffee_tim
+          - button.haushaltsplan_waschmaschine_tim
+          - button.haushaltsplan_mull_tim
+          - button.haushaltsplan_badezimmer_tim
+          - button.haushaltsplan_staubsaugen_tim
+          - button.haushaltsplan_oberflachen_wischen_tim
+          - button.haushaltsplan_fenster_putzen_tim
+          - button.haushaltsplan_boden_wischen_tim
+          - button.haushaltsplan_einkaufen_tim
+          - type: divider
+          - button.haushaltsplan_ruckgangig_tim
+
+      - type: markdown
+        title: Monat
+        content: >-
+          Laufender Monat: {{ states('sensor.haushaltsplan_monat') }}
+
+          Karin: {{ states('sensor.haushaltsplan_punkte_karin') }} Punkte
+          (Übertrag {{ state_attr('sensor.haushaltsplan_punkte_karin',
+          'uebertrag') }})
+
+          Tim: {{ states('sensor.haushaltsplan_punkte_tim') }} Punkte
+          (Übertrag {{ state_attr('sensor.haushaltsplan_punkte_tim',
+          'uebertrag') }})
+
+          {% if state_attr('sensor.haushaltsplan_differenz', 'gleichstand') %}
+          Gleichstand.
+          {% else %}
+          {{ state_attr('sensor.haushaltsplan_differenz', 'fuehrend') }} führt
+          mit {{ states('sensor.haushaltsplan_differenz') }} Punkten Vorsprung.
+          {% endif %}
