@@ -69,7 +69,7 @@ Mia startet den neuen Monat mit 0, Tim mit −20. Tim muss die 20 erst
 abarbeiten.
 
 **Alternative ("Nullpunkt beim Durchschnitt"):**
-Karin startet mit +10, Tim mit −10.
+Mia startet mit +10, Tim mit −10.
 
 Beide Varianten halten die Abstände zwischen allen Beteiligten exakt fest, sie
 legen den Nullpunkt nur anders. Umstellbar in den Einstellungen.
