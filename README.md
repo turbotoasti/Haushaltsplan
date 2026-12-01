@@ -1,6 +1,6 @@
 # Haushaltsplan für Home Assistant
 
-Punkte für erledigte Hausarbeit, für zwei Personen. Am Monatsende wird
+Punkte für erledigte Hausarbeit, für zwei bis sechs Personen. Am Monatsende wird
 abgerechnet, der Vorsprung wandert als Übertrag in den nächsten Monat.
 Nachbau des Papierplans an der Wand.
 
@@ -8,23 +8,17 @@ Nachbau des Papierplans an der Wand.
 
 Beim ersten Einrichten fragt die Integration in zwei Schritten:
 
-1. **Wer macht mit?** - eine Person je Zeile.
-2. **Passen diese Aufgaben?** - die Liste vom Papierplan steht schon drin und
+1. **Wer macht mit?**
+2. **Passen diese Aufgaben?** - die Liste vom Haushaltsplan steht schon drin und
    kann direkt geändert werden.
 
-Später ändern geht jederzeit über:
+Das zu ändern geht über:
 
 **Einstellungen → Geräte & Dienste → Haushaltsplan → Konfigurieren**
 
 Dort stehen drei Felder:
 
 **Personen** — eine je Zeile, mindestens zwei, höchstens sechs:
-
-```
-Karin
-Julian
-Mia
-```
 
 Umbenennen trifft die Person an derselben Stelle der Liste, ihre bisherigen
 Punkte bleiben also erhalten. Ein neuer Name am Ende kommt als neue Person
@@ -68,10 +62,10 @@ rückwirkend umgerechnet.
 
 ## Abrechnung am Monatsende
 
-Beispiel: Karin 60 Punkte, Tim 40 Punkte.
+Beispiel: Mia 60 Punkte, Tim 40 Punkte.
 
 **Standard ("Führende Person startet bei 0"):**
-Karin startet den neuen Monat mit 0, Tim mit −20. Tim muss die 20 erst
+Mia startet den neuen Monat mit 0, Tim mit −20. Tim muss die 20 erst
 abarbeiten.
 
 **Alternative ("Nullpunkt beim Durchschnitt"):**
