@@ -99,41 +99,30 @@ einen der folgenden Wege (Einstellungen → Add-ons → Add-on Store):
 | **Studio Code Server** | Dateiverwaltung und Editor direkt im Browser. Gut, wenn kein Netzlaufwerk möglich ist. |
 | **Advanced SSH & Web Terminal** | Kommandozeile. Nur sinnvoll, wenn du damit vertraut bist. |
 
-### Schritt 2: Zwei Dinge kopieren
+### Schritt 2: Einen Ordner kopieren
 
 ```
 Aus diesem Projekt                  →  Nach Home Assistant
 custom_components/haushaltsplan/    →  /config/custom_components/haushaltsplan/
-themes/haushaltsplan.yaml           →  /config/themes/haushaltsplan.yaml
 ```
 
-Der Ordner `themes` existiert eventuell noch nicht - dann neu anlegen.
+Das ist alles. **Karten und Design stecken in der Integration.** Sie meldet
+beides beim Start selbst an. Es muss also nichts nach `/config/www` kopiert,
+keine Ressource eingetragen, keine Theme-Datei abgelegt und die
+`configuration.yaml` nicht angefasst werden. Auch das Hochzählen einer
+Versionsnummer entfällt - die Integration hängt ihre eigene Version aus der
+`manifest.json` an die Adresse der Karten.
 
-**Die Karten sind in der Integration enthalten.** Sie werden beim Start
-automatisch ausgeliefert und beim Frontend angemeldet. Es muss also nichts
-nach `/config/www` kopiert und nichts unter *Ressourcen* eingetragen werden.
-Auch das lästige Hochzählen einer Versionsnummer entfällt - die Integration
-hängt ihre eigene Version aus der `manifest.json` an die Adresse.
-
-### Schritt 3: Theme anmelden
-
-In die `configuration.yaml` eintragen (falls dort noch kein `frontend:` steht):
-
-```yaml
-frontend:
-  themes: !include_dir_merge_named themes
-```
-
-### Schritt 4: Neu starten
+### Schritt 3: Neu starten
 
 **Einstellungen → System → oben rechts das Dreipunkt-Menü → Neu starten.**
 
-### Schritt 5: Integration hinzufügen
+### Schritt 4: Integration hinzufügen
 
 **Einstellungen → Geräte & Dienste → Integration hinzufügen** → "Haushaltsplan"
 eintippen. Dann fragt sie in zwei Schritten nach den Personen und den Aufgaben.
 
-### Schritt 6: Dashboard bauen
+### Schritt 5: Dashboard bauen
 
 **Einstellungen → Dashboards → Dashboard hinzufügen → Neues Dashboard von
 Grund auf.** Name z.B. "Punkteplan", dann öffnen und oben rechts auf den Stift.
@@ -155,7 +144,7 @@ type: custom:haushaltsplan-heute-card
 Je Ansicht unter **Ansicht bearbeiten → Design** das Theme *Haushaltsplan*
 auswählen, sonst steht das helle Blatt im dunklen Rahmen.
 
-### Schritt 7: Aufs Handy
+### Schritt 6: Aufs Handy
 
 In der Home-Assistant-App erscheint das neue Dashboard automatisch in der
 Seitenleiste. Soll es beim Öffnen der App gleich da sein:
@@ -208,26 +197,54 @@ einen ausreichenden Kontrast.
 
 ## Design (Theme)
 
-`themes/haushaltsplan.yaml` gibt Home Assistant das Aussehen des Papierplans:
-cremefarbener Hintergrund, grüne Kopfleiste, dunkelgrüne Schrift.
+Der Plan bringt sein eigenes Aussehen mit: cremefarbene Blätter auf
+dunkelgrüner Unterlage, grüne Kopfleiste, dunkelgrüne Schrift.
 
-Ohne dieses Theme stehen die hellen Karten in einem schwarzen Rahmen, sobald
-das Handy im Dunkelmodus läuft - das sieht aus wie ein Fehler. Deshalb sind
-Hell- und Dunkelmodus im Theme bewusst **identisch**: Papier bleibt Papier.
+Ohne eigenes Design stehen die hellen Karten in einem schwarzen Rahmen,
+sobald das Handy im Dunkelmodus läuft - das sieht aus wie ein Fehler.
+Deshalb sind Hell- und Dunkelmodus bewusst **identisch**: Papier bleibt
+Papier.
 
-Einbinden:
+**Kopieren oder eintragen muss man nichts.** Die Integration meldet das
+Design beim Start selbst an. Es taucht danach unter dem Namen
+*Haushaltsplan* in der Auswahl auf:
 
-1. Datei nach `/config/themes/haushaltsplan.yaml` kopieren.
-2. In die `configuration.yaml` eintragen (falls noch nicht vorhanden):
+- je Ansicht: **Stift → Ansicht bearbeiten → Design → Haushaltsplan**
+- oder für dich persönlich: **Profil → Design**
+
+### Wie das funktioniert, und was daran wackelig ist
+
+Home Assistant bietet keine offizielle Schnittstelle, mit der eine
+Integration ein Design mitliefern kann. Üblich wäre eine Datei unter
+`/config/themes` plus ein Eintrag in der `configuration.yaml` - beides
+setzt Dateizugriff auf den Rechner voraus, auf dem Home Assistant läuft.
+
+Die Integration trägt ihr Design deshalb direkt in die Ablage ein, aus der
+Home Assistant auch die Themes aus der `configuration.yaml` nimmt. Das
+funktioniert, nutzt aber eine interne Struktur. Bei einem größeren Update
+von Home Assistant kann es brechen.
+
+Abgesichert ist es: Schlägt das Anmelden fehl, läuft der Haushaltsplan
+weiter, nur die Farben rundherum bleiben die gewohnten. Im Protokoll steht
+dann eine Warnung.
+
+Ruft jemand den Dienst `frontend.reload_themes` auf, wirft Home Assistant
+alle Designs weg, die nicht aus einer Datei stammen. Die Integration merkt
+das und trägt ihres erneut ein.
+
+### Lieber klassisch als Datei?
+
+Wer das Design lieber selbst pflegen möchte, findet es als
+`themes/haushaltsplan.yaml` im Projekt. Dann wie gewohnt nach
+`/config/themes/` kopieren und in die `configuration.yaml` eintragen:
 
 ```yaml
 frontend:
   themes: !include_dir_merge_named themes
 ```
 
-3. Home Assistant neu starten.
-4. Im Dashboard je Ansicht: **Stift → Ansicht bearbeiten → Design →
-   Haushaltsplan**. Oder pro Benutzer unter **Profil → Design**.
+Die Datei aus dem Projekt hat denselben Namen wie das eingebaute Design und
+ersetzt es damit.
 
 ## Die vier Karten
 

@@ -31,8 +31,9 @@ Write-Host "Paket wird gepackt..." -ForegroundColor Green
 if (Test-Path $paket) { Remove-Item $paket -Force }
 Push-Location $projekt
 try {
+    # Nur die Integration. Karten und Design stecken darin.
     & tar -czf $paket --exclude="__pycache__" --exclude="*.pyc" `
-        "custom_components/haushaltsplan" "themes/haushaltsplan.yaml"
+        "custom_components/haushaltsplan"
     if ($LASTEXITCODE -ne 0) { throw "Packen fehlgeschlagen (Exitcode $LASTEXITCODE)." }
 } finally { Pop-Location }
 if (-not (Test-Path $paket)) { throw "Paket wurde nicht erzeugt." }

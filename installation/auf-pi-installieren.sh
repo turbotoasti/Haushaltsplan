@@ -1,6 +1,10 @@
 #!/bin/bash
 # Installiert den Haushaltsplan in ein Home Assistant, das als
-# Docker-Container laeuft. Wird vom Windows-PC aus aufgerufen und
+# Docker-Container laeuft.
+#
+# Kopiert wird nur die Integration. Karten und Design bringt sie selbst
+# mit - es muss also weder eine Theme-Datei abgelegt noch die
+# configuration.yaml angefasst werden. Wird vom Windows-PC aus aufgerufen und
 # laeuft auf dem Raspberry Pi.
 #
 # Macht nichts heimlich: jeder Schritt wird angesagt, vorhandene
@@ -62,37 +66,17 @@ fi
 
 # ---------------------------------------------------------------- Kopieren
 meldung "Integration kopieren..."
-$SUDO mkdir -p "$CONFIG/custom_components" "$CONFIG/themes" || fehler "Ordner liessen sich nicht anlegen."
+$SUDO mkdir -p "$CONFIG/custom_components" || fehler "Ordner liess sich nicht anlegen."
 $SUDO cp -r "$ARBEIT/custom_components/haushaltsplan" "$CONFIG/custom_components/" \
   || fehler "Kopieren der Integration fehlgeschlagen."
-
-meldung "Theme kopieren..."
-$SUDO cp "$ARBEIT/themes/haushaltsplan.yaml" "$CONFIG/themes/" \
-  || fehler "Kopieren des Themes fehlgeschlagen."
-
-# ---------------------------------------------------------------- configuration.yaml
-CFG="$CONFIG/configuration.yaml"
-if [ -f "$CFG" ]; then
-  if grep -qE '^\s*themes:\s*!include_dir_merge_named\s+themes' "$CFG"; then
-    meldung "Theme war in der configuration.yaml schon eingetragen."
-  elif grep -qE '^\s*frontend:' "$CFG"; then
-    warnung "In der configuration.yaml steht bereits ein 'frontend:'-Abschnitt."
-    warnung "Bitte dort von Hand ergänzen:  themes: !include_dir_merge_named themes"
-  else
-    meldung "Theme in der configuration.yaml eintragen (Sicherung wird angelegt)..."
-    $SUDO cp "$CFG" "$CFG.sicherung-$STEMPEL"
-    printf '\n# Vom Haushaltsplan ergänzt\nfrontend:\n  themes: !include_dir_merge_named themes\n' \
-      | $SUDO tee -a "$CFG" >/dev/null
-  fi
-fi
 
 # ---------------------------------------------------------------- Kontrolle
 echo
 meldung "Kontrolle:"
 for f in custom_components/haushaltsplan/manifest.json \
          custom_components/haushaltsplan/__init__.py \
-         custom_components/haushaltsplan/frontend/haushaltsplan-card.js \
-         themes/haushaltsplan.yaml; do
+         custom_components/haushaltsplan/theme.py \
+         custom_components/haushaltsplan/frontend/haushaltsplan-card.js; do
   if [ -f "$CONFIG/$f" ]; then echo "   vorhanden: $f"; else echo "   ${ROT}FEHLT${AUS}: $f"; fi
 done
 
