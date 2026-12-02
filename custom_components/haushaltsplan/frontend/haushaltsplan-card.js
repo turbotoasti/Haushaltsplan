@@ -347,6 +347,9 @@ class HaushaltsplanBasis extends HTMLElement {
         width: 9px; height: 9px; border-radius: 50%; display: inline-block;
       }
 
+      /* "hidden" ist nur eine schwache Standardregel und verliert gegen jede
+         eigene display-Angabe. Ohne diese Zeile blitzt das leere Menü auf. */
+      ${p} [hidden] { display: none !important; }
       ${p} .menu {
         position: absolute; z-index: 9;
         background: var(--papier);

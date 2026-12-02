@@ -7,7 +7,8 @@ from datetime import date
 from pathlib import Path
 
 import voluptuous as vol
-from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.frontend import add_extra_js_url, async_remove_panel
+from homeassistant.components.panel_custom import async_register_panel
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
@@ -28,6 +29,12 @@ from .const import (
     DOMAIN,
     KARTEN_DATEI,
     KARTEN_URL,
+    SEITE_DATEI,
+    SEITE_ELEMENT,
+    SEITE_PFAD,
+    SEITE_SYMBOL,
+    SEITE_TITEL,
+    SEITE_URL,
     PLATFORMS,
     SERVICE_EINTRAGEN,
     SERVICE_ENTFERNEN,
@@ -108,6 +115,29 @@ async def _karten_bereitstellen(hass: HomeAssistant) -> None:
     integration = await async_get_integration(hass, DOMAIN)
     add_extra_js_url(hass, f"{KARTEN_URL}?v={integration.version}")
 
+    seite = Path(__file__).parent / "frontend" / SEITE_DATEI
+    if seite.is_file():
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(SEITE_URL, str(seite), cache_headers=False)]
+        )
+        try:
+            # Eigener Eintrag in der Seitenleiste, damit nach der Installation
+            # sofort etwas da ist und niemand ein Dashboard bauen muss.
+            await async_register_panel(
+                hass,
+                frontend_url_path=SEITE_PFAD,
+                webcomponent_name=SEITE_ELEMENT,
+                sidebar_title=SEITE_TITEL,
+                sidebar_icon=SEITE_SYMBOL,
+                module_url=f"{SEITE_URL}?v={integration.version}",
+                require_admin=False,
+            )
+        except ValueError:
+            # Seite war schon angemeldet (z. B. nach Neuladen der Integration)
+            _LOGGER.debug("Seitenleisten-Eintrag existiert bereits")
+    else:
+        _LOGGER.error("Seitendatei fehlt: %s", seite)
+
     hass.data[MERKER_KARTEN] = True
     _LOGGER.debug("Karten angemeldet unter %s", KARTEN_URL)
 
@@ -172,6 +202,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Gespeicherte Punkte löschen, wenn die Integration entfernt wird."""
     theme_abmelden(hass)
+    # Nur beim endgültigen Entfernen, nicht bei einem Neuladen: Der Eintrag
+    # in der Seitenleiste soll nach dem Löschen der Integration verschwinden.
+    try:
+        async_remove_panel(hass, SEITE_PFAD, warn_if_unknown=False)
+    except Exception:  # noqa: BLE001
+        _LOGGER.debug("Seitenleisten-Eintrag liess sich nicht entfernen", exc_info=True)
     data = HaushaltsplanData(hass, entry.entry_id)
     await data.async_remove()
 

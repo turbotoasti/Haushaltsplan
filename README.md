@@ -9,8 +9,9 @@ Nachbau eines Papierplans, der bei uns an der Wand hing.
 Den Ordner `custom_components/haushaltsplan` nach
 `/config/custom_components/haushaltsplan` kopieren, Home Assistant neu
 starten, dann unter Einstellungen → Geräte & Dienste die Integration
-hinzufügen.
-
+hinzufügen. Danach steht in der Seitenleiste ein Eintrag
+**Haushaltsplan** mit den Reitern Heute, Woche und Monat. Ein Dashboard muss
+man nicht bauen.
 
 Beim Einrichten wird nach den Namen gefragt und danach die Aufgabenliste
 gezeigt, die man anpassen kann.

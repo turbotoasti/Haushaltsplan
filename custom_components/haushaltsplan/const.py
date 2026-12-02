@@ -13,6 +13,14 @@ PLATFORMS: Final = ["sensor", "button"]
 KARTEN_DATEI: Final = "haushaltsplan-card.js"
 KARTEN_URL: Final = f"/{DOMAIN}/{KARTEN_DATEI}"
 
+# Eigene Seite in der Seitenleiste, mit den Karten in drei Reitern
+SEITE_DATEI: Final = "haushaltsplan-panel.js"
+SEITE_URL: Final = f"/{DOMAIN}/{SEITE_DATEI}"
+SEITE_PFAD: Final = DOMAIN  # Adresse in Home Assistant: /haushaltsplan
+SEITE_ELEMENT: Final = "haushaltsplan-panel"
+SEITE_TITEL: Final = "Haushaltsplan"
+SEITE_SYMBOL: Final = "mdi:broom"
+
 STORAGE_KEY: Final = DOMAIN
 STORAGE_VERSION: Final = 1
 
