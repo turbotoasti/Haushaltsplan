@@ -28,6 +28,7 @@ STORAGE_VERSION: Final = 1
 CONF_PERSON_1: Final = "person_1"  # alte Einrichtungen, nur noch zum Lesen
 CONF_PERSON_2: Final = "person_2"  # dito
 CONF_PERSONEN_TEXT: Final = "personen_text"
+CONF_PERSONEN_AUTO: Final = "personen_auto"
 CONF_CARRY_MODE: Final = "carry_mode"
 CONF_TASKS_TEXT: Final = "tasks_text"
 

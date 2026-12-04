@@ -3,9 +3,9 @@
     "step": {
       "user": {
         "title": "Schritt 1 von 2: Wer macht mit?",
-        "description": "Eine Person je Zeile, mindestens zwei, höchstens sechs. Der Anfangsbuchstabe wird als Kürzel im Plan benutzt. Alles lässt sich später jederzeit ändern. {fehler}",
+        "description": "Jede Person im Haushalt hat einen Home-Assistant-Zugang. Sollen diese Benutzer automatisch als Personen übernommen werden? Gefunden: {benutzer}. Neue, umbenannte oder entfernte Benutzer werden danach selbst nachgeführt.",
         "data": {
-          "personen_text": "Personen"
+          "personen_auto": "Personen aus den Home-Assistant-Benutzern übernehmen"
         }
       },
       "aufgaben": {
@@ -14,13 +14,21 @@
         "data": {
           "tasks_text": "Aufgaben und Punkte"
         }
+      },
+      "personen": {
+        "title": "Schritt 1 von 2: Wer macht mit?",
+        "description": "Eine Person je Zeile, mindestens zwei, höchstens sechs. Der Anfangsbuchstabe wird als Kürzel im Plan benutzt. {fehler}",
+        "data": {
+          "personen_text": "Personen"
+        }
       }
     },
     "error": {
       "personen_fehler": "Die Personenliste konnte nicht gelesen werden.",
       "name_leer": "Der Name darf nicht leer sein.",
       "namen_gleich": "Die Namen müssen sich unterscheiden.",
-      "aufgaben_fehler": "Die Aufgabenliste konnte nicht gelesen werden."
+      "aufgaben_fehler": "Die Aufgabenliste konnte nicht gelesen werden.",
+      "zu_wenige_benutzer": "Es gibt weniger als zwei Home-Assistant-Benutzer. Bitte den Schalter ausschalten und die Namen von Hand eintragen."
     },
     "abort": {
       "single_instance_allowed": "Es gibt bereits einen Haushaltsplan."
@@ -30,17 +38,19 @@
     "step": {
       "init": {
         "title": "Haushaltsplan-Einstellungen",
-        "description": "Personen: eine je Zeile. Aufgaben: eine je Zeile als \"Name = Punkte\", halbe Punkte als 0,5.\n\nUmbenennen behält die Punkte der Person. Ein neuer Name am Ende kommt als neue Person dazu. Schon eingetragene Punkte bleiben unverändert, auch wenn du Punktwerte änderst. {fehler}",
+        "description": "Personen: Ist der Schalter an, werden sie aus den Home-Assistant-Benutzern übernommen und die Namensliste darunter wird nicht gebraucht. Ist er aus, gilt die Liste, eine Person je Zeile. Aufgaben: eine je Zeile als \"Name = Punkte\", halbe Punkte als 0,5. Schon eingetragene Punkte bleiben unverändert. Wer zu keinem Benutzer passt, fällt beim Einschalten aus der Liste, seine Einträge bleiben aber gespeichert. {fehler}",
         "data": {
-          "personen_text": "Personen (eine je Zeile)",
+          "personen_text": "Personen von Hand (nur wenn der Schalter aus ist)",
           "tasks_text": "Aufgaben und Punkte",
-          "carry_mode": "Übertrag in den nächsten Monat"
+          "carry_mode": "Übertrag in den nächsten Monat",
+          "personen_auto": "Personen aus den Home-Assistant-Benutzern übernehmen"
         }
       }
     },
     "error": {
       "personen_fehler": "Die Personenliste konnte nicht gelesen werden.",
-      "aufgaben_fehler": "Die Aufgabenliste konnte nicht gelesen werden."
+      "aufgaben_fehler": "Die Aufgabenliste konnte nicht gelesen werden.",
+      "zu_wenige_benutzer": "Es gibt weniger als zwei Home-Assistant-Benutzer."
     }
   },
   "selector": {

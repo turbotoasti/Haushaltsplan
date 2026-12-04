@@ -11,12 +11,13 @@ from homeassistant.components.frontend import add_extra_js_url, async_remove_pan
 from homeassistant.components.panel_custom import async_register_panel
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.loader import async_get_integration
 
+from .benutzer import EREIGNISSE, benutzer_liste
 from .config_flow import personen_aus_entry
 from .const import (
     ATTR_ANZAHL,
@@ -24,11 +25,13 @@ from .const import (
     ATTR_DATUM,
     ATTR_PERSON,
     CONF_CARRY_MODE,
+    CONF_PERSONEN_AUTO,
     CONF_TASKS_TEXT,
     DEFAULT_CARRY_MODE,
     DOMAIN,
     KARTEN_DATEI,
     KARTEN_URL,
+    MIN_PERSONEN,
     SEITE_DATEI,
     SEITE_ELEMENT,
     SEITE_PFAD,
@@ -142,6 +145,55 @@ async def _karten_bereitstellen(hass: HomeAssistant) -> None:
     _LOGGER.debug("Karten angemeldet unter %s", KARTEN_URL)
 
 
+async def _benutzer_abgleichen(hass: HomeAssistant, data: HaushaltsplanData) -> bool:
+    """Personenliste mit den Home-Assistant-Benutzern abgleichen.
+
+    Gibt True zurück, wenn sich die Liste geändert hat.
+    """
+    benutzer = await benutzer_liste(hass)
+    if len(benutzer) < MIN_PERSONEN:
+        _LOGGER.warning(
+            "Nur %s Home-Assistant-Benutzer gefunden, mindestens %s nötig. Die "
+            "Personenliste bleibt unverändert.",
+            len(benutzer),
+            MIN_PERSONEN,
+        )
+        return False
+    return data.personen_aus_benutzern(benutzer)
+
+
+def _benutzer_beobachten(
+    hass: HomeAssistant, entry: ConfigEntry, data: HaushaltsplanData
+):
+    """Auf neue, umbenannte oder entfernte Benutzer reagieren.
+
+    Ändert sich dadurch die Personenliste, wird die Integration neu geladen,
+    denn Sensoren und Knöpfe gibt es je Person.
+    """
+
+    async def _geaendert() -> None:
+        try:
+            if await _benutzer_abgleichen(hass, data):
+                await data.async_save()
+                hass.config_entries.async_schedule_reload(entry.entry_id)
+        except Exception:  # noqa: BLE001 - darf nie stören
+            _LOGGER.exception("Abgleich mit den Benutzern fehlgeschlagen")
+
+    # @callback ist Pflicht: Ohne läuft die Funktion in einem Hintergrund-Thread,
+    # und von dort darf kein Task angelegt werden.
+    @callback
+    def _ereignis(_event) -> None:
+        hass.async_create_task(_geaendert())
+
+    abmelden = [hass.bus.async_listen(name, _ereignis) for name in EREIGNISSE]
+
+    def _alle_abmelden() -> None:
+        for ab in abmelden:
+            ab()
+
+    return _alle_abmelden
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Eine Haushaltsplan-Instanz einrichten."""
     await _karten_bereitstellen(hass)
@@ -153,7 +205,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     names, carry_mode, tasks = options_of(entry)
 
     data = HaushaltsplanData(hass, entry.entry_id)
-    await data.async_load(names, carry_mode, tasks)
+    automatisch = bool(entry.options.get(CONF_PERSONEN_AUTO, False))
+    await data.async_load(names, carry_mode, tasks, personen_automatisch=automatisch)
+    if automatisch:
+        # Beim Start abgleichen, ohne neu zu laden: Die Entitäten werden erst
+        # danach angelegt und sehen die fertige Liste.
+        if await _benutzer_abgleichen(hass, data):
+            await data.async_save()
+        entry.async_on_unload(_benutzer_beobachten(hass, entry, data))
     await data.async_check_rollover()
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = data

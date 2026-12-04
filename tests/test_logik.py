@@ -572,6 +572,104 @@ async def test_personen_aendern() -> None:
     )
 
 
+async def test_personen_aus_benutzern() -> None:
+    """Personen aus den Home-Assistant-Benutzern - ohne Punkte zu verlieren."""
+    _set_now(datetime(2026, 8, 11, 12, 0))
+    data = await _neuer_plan("benutzer")
+    p1, p2 = data.person_ids
+    await data.async_add_entry(p1, "kochen")        # Karin 4
+    await data.async_add_entry(p2, "badezimmer")    # Tim 4
+
+    # Von Hand angelegte Personen werden einmalig über den Namen zugeordnet
+    check(
+        data.personen_aus_benutzern([("u1", "Karin"), ("u2", "Tim")]),
+        "erstmaliger Abgleich meldet eine Änderung (Kennungen kommen dazu)",
+    )
+    check_eq(data.person_ids, [p1, p2], "IDs bleiben, die Personen sind dieselben")
+    check_eq(data.total_halves(p1) / 2, 4.0, "Karins Punkte bleiben")
+    check(
+        not data.personen_aus_benutzern([("u1", "Karin"), ("u2", "Tim")]),
+        "gleicher Stand: keine Änderung",
+    )
+
+    # Umbenennen: erkannt an der Kennung, nicht am Namen
+    data.personen_aus_benutzern([("u1", "Karina"), ("u2", "Tim")])
+    check_eq(data.person_ids, [p1, p2], "umbenannter Benutzer bleibt dieselbe Person")
+    check_eq(data.persons[0]["name"], "Karina", "neuer Name kommt an")
+    check_eq(data.total_halves(p1) / 2, 4.0, "Punkte folgen der Umbenennung")
+
+    # Dritter Benutzer
+    data.personen_aus_benutzern(
+        [("u1", "Karina"), ("u2", "Tim"), ("u3", "Mia")]
+    )
+    check_eq(len(data.persons), 3, "neuer Benutzer wird Person")
+    p3 = data.person_ids[2]
+    check(p3 not in (p1, p2), "bekommt eine eigene ID")
+    check_eq(data.total_halves(p3), 0, "startet bei null")
+    await data.async_add_entry(p3, "kaffee")
+
+    # Benutzer entfernt: Person fällt raus, Einträge bleiben gespeichert
+    vorher = len(data._data["entries"])
+    data.personen_aus_benutzern([("u1", "Karina"), ("u3", "Mia")])
+    check_eq(data.person_ids, [p1, p3], "entfernter Benutzer ist nicht mehr dabei")
+    check_eq(len(data._data["entries"]), vorher, "seine Einträge bleiben gespeichert")
+    check_eq(data.total_halves(p3) / 2, 0.5, "Mias Punkte bleiben")
+
+    # Neuer Benutzer erbt nicht die ID der Person, deren Einträge noch da sind
+    data.personen_aus_benutzern([("u1", "Karina"), ("u3", "Mia"), ("u4", "Tom")])
+    check(
+        data.person_ids[2] not in (p1, p2, p3),
+        "neuer Benutzer bekommt nicht die ID eines früheren (Einträge sind noch da)",
+    )
+
+    # Zu wenige Benutzer: nichts ändern
+    vor = list(data.person_ids)
+    check(not data.personen_aus_benutzern([("u1", "Karina")]), "ein Benutzer: keine Änderung")
+    check_eq(data.person_ids, vor, "Liste bleibt unverändert")
+    check(not data.personen_aus_benutzern([]), "kein Benutzer: keine Änderung")
+
+    # Zu viele: nur die ersten sechs
+    viele = [(f"u{i}", f"Person{i}") for i in range(1, 10)]
+    data.personen_aus_benutzern(viele)
+    check_eq(len(data.persons), const.MAX_PERSONEN, "höchstens sechs Personen")
+
+    # Wer zu keinem Benutzer passt, fällt beim Einschalten raus
+    data2 = await _neuer_plan("benutzer2")
+    q1, q2 = data2.person_ids
+    await data2.async_add_entry(q1, "kochen")
+    data2.personen_aus_benutzern([("a", "Anna"), ("b", "Ben")])
+    check(
+        q1 not in data2.person_ids or data2.persons[0]["name"] == "Anna",
+        "von Hand angelegte Person ohne passenden Benutzer wird ersetzt",
+    )
+
+
+async def test_auto_modus_laedt_ohne_umbenennen() -> None:
+    """Im Auto-Modus darf die Namenliste die Personen nicht mehr anfassen."""
+    _set_now(datetime(2026, 8, 11, 12, 0))
+    FakeStore._files.pop(f"{const.STORAGE_KEY}.auto", None)
+    data = store.HaushaltsplanData(FakeHass(), "auto")
+    await data.async_load(["Karin", "Julian"], const.DEFAULT_CARRY_MODE)
+    data.personen_aus_benutzern([("u1", "Karin"), ("u2", "Julian"), ("u3", "Mia")])
+    await data.async_save()
+
+    wieder = store.HaushaltsplanData(FakeHass(), "auto")
+    # Veraltete Namenliste mit nur zwei Personen: im Auto-Modus ohne Wirkung
+    await wieder.async_load(
+        ["Karin", "Julian"], const.DEFAULT_CARRY_MODE, personen_automatisch=True
+    )
+    check_eq(len(wieder.persons), 3, "dritte Person wird nicht gestrichen")
+    check_eq(
+        [p["name"] for p in wieder.persons], ["Karin", "Julian", "Mia"],
+        "Namen bleiben, wie sie die Benutzer vorgeben",
+    )
+
+    # Ohne Auto-Modus gilt weiter die Liste (bisheriges Verhalten)
+    manuell = store.HaushaltsplanData(FakeHass(), "auto")
+    await manuell.async_load(["Karin", "Julian"], const.DEFAULT_CARRY_MODE)
+    check_eq(len(manuell.persons), 2, "ohne Auto-Modus gilt die Liste wie früher")
+
+
 def main() -> int:
     test_punktwerte()
     test_aufgabenliste()
@@ -588,6 +686,8 @@ def main() -> int:
     asyncio.run(test_speichern_und_laden())
     test_namensaufloesung()
     asyncio.run(test_personen_aendern())
+    asyncio.run(test_personen_aus_benutzern())
+    asyncio.run(test_auto_modus_laedt_ohne_umbenennen())
 
     fehler = 0
     for status, text in _results:

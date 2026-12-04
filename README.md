@@ -33,12 +33,25 @@ gezeigt, die man anpassen kann.
 | Müll | 0,5 |
 
 Änderbar unter Einstellungen → Geräte & Dienste → Haushaltsplan →
-Konfigurieren. Dort stehen Personen und Aufgaben als Textfelder, eine Zeile
-je Eintrag, Aufgaben im Format `Name = Punkte`.
+Konfigurieren. Aufgaben stehen dort als Textfeld, eine Zeile je Aufgabe im
+Format `Name = Punkte`.
 
-Umbenennen trifft die Person an derselben Stelle der Liste, ihre Punkte
-bleiben. Ein neuer Name am Ende startet bei null. Wer entfernt wird, dessen
-Einträge bleiben gespeichert, zählen aber nicht mehr mit.
+Die Personen werden aus den Home-Assistant-Benutzern übernommen, das ist die
+Vorgabe beim Einrichten. Neue, umbenannte oder entfernte Benutzer erscheinen
+von selbst, ohne dass etwas getippt werden muss. Wiedererkannt wird an der
+Benutzer-Kennung, ein umbenannter Benutzer behält also seine Punkte. Gezählt
+werden aktive Benutzer mit Namen, höchstens die ersten sechs; bei weniger als
+zwei Benutzern bleibt die Liste unverändert.
+
+Wer das nicht möchte, schaltet es in den Einstellungen aus und pflegt die
+Personen von Hand, eine Zeile je Person. Umbenennen trifft dann die Person an
+derselben Stelle der Liste, ihre Punkte bleiben. Ein neuer Name am Ende startet
+bei null. Wer entfernt wird, dessen Einträge bleiben gespeichert, zählen aber
+nicht mehr mit.
+
+Einen Eintrag nimmt man weg, indem man das Feld (oder in "Heute" das farbige
+Kürzel) antippt und bei der Person "einen entfernen" wählt. Wer das eigene
+Kürzel antippt, entfernt das eigene, nicht den jüngsten Eintrag im Feld.
 
 Schon eingetragene Punkte ändern sich nie rückwirkend. Jeder Eintrag merkt
 sich seinen Punktwert selbst.

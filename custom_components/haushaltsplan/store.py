@@ -224,8 +224,16 @@ class HaushaltsplanData:
         names: list[str],
         carry_mode: str,
         tasks: list[dict[str, Any]] | None = None,
+        personen_automatisch: bool = False,
     ) -> None:
-        """Gespeicherte Daten laden oder frisch anlegen."""
+        """Gespeicherte Daten laden oder frisch anlegen.
+
+        Bei "personen_automatisch" kommen die Personen aus den Home-Assistant-
+        Benutzern (siehe personen_aus_benutzern). Die Namenliste aus den
+        Einstellungen wird dann nur noch fürs allererste Anlegen gebraucht
+        und danach nicht mehr positionsweise angewendet - sonst würde sie
+        jedes Mal Personen umbenennen oder streichen.
+        """
         stored = await self._store.async_load()
         if stored is None:
             personen = [
@@ -244,11 +252,13 @@ class HaushaltsplanData:
             await self.async_save()
         else:
             self._data = stored
-        self.apply_options(names, carry_mode, tasks)
+        self.apply_options(
+            None if personen_automatisch else names, carry_mode, tasks
+        )
 
     def apply_options(
         self,
-        names: list[str],
+        names: list[str] | None,
         carry_mode: str,
         tasks: list[dict[str, Any]] | None = None,
     ) -> None:
@@ -257,7 +267,7 @@ class HaushaltsplanData:
         Bereits gemachte Einträge bleiben davon unberührt: sie tragen ihren
         Punktwert selbst, eine spätere Änderung rechnet also nicht rückwirkend.
         """
-        changed = self._personen_angleichen(names)
+        changed = self._personen_angleichen(names) if names is not None else False
         if self._data.get("carry_mode") != carry_mode:
             self._data["carry_mode"] = carry_mode
             changed = True
@@ -306,6 +316,60 @@ class HaushaltsplanData:
             carry = self._data.get("carry", {})
             self._data["carry"] = {p["id"]: carry.get(p["id"], 0) for p in neu}
         return geaendert
+
+    def personen_aus_benutzern(self, benutzer: list[tuple[str, str]]) -> bool:
+        """Personenliste aus den Home-Assistant-Benutzern bilden.
+
+        "benutzer" sind Paare (Benutzer-Kennung, Name) in stabiler Reihenfolge.
+
+        Wiedererkannt wird an der Kennung, nicht am Namen: Wird ein Benutzer
+        umbenannt, bleibt es dieselbe Person mit denselben Punkten. Personen,
+        die früher von Hand angelegt wurden, werden einmalig über ihren Namen
+        einem Benutzer zugeordnet; wer zu keinem passt, fällt aus der Liste
+        (die Einträge bleiben gespeichert, zählen aber nicht mehr mit).
+
+        Zu wenige oder zu viele Benutzer: bei weniger als MIN_PERSONEN bleibt
+        alles unverändert, bei mehr als MAX_PERSONEN zählen die ersten.
+
+        Gibt True zurück, wenn sich die Liste geändert hat.
+        """
+        if len(benutzer) < MIN_PERSONEN:
+            return False
+        benutzer = benutzer[:MAX_PERSONEN]
+
+        alt = self._data["persons"]
+        nach_kennung = {p["user_id"]: p for p in alt if p.get("user_id")}
+        # Von Hand angelegte Personen, noch keinem Benutzer zugeordnet
+        nach_name = {
+            p["name"].casefold(): p for p in alt if not p.get("user_id")
+        }
+        belegt = {p["id"] for p in alt} | {
+            e["person"] for e in self._data.get("entries", [])
+        }
+
+        neu: list[dict[str, Any]] = []
+        for kennung, name in benutzer:
+            bekannt = nach_kennung.get(kennung) or nach_name.pop(
+                name.casefold(), None
+            )
+            if bekannt is not None:
+                person_id = bekannt["id"]
+            else:
+                # Freie ID, damit niemand die Einträge einer früheren Person erbt
+                nummer = 1
+                while f"p{nummer}" in belegt:
+                    nummer += 1
+                person_id = f"p{nummer}"
+                belegt.add(person_id)
+            neu.append({"id": person_id, "name": name, "user_id": kennung})
+
+        if neu == alt:
+            return False
+
+        self._data["persons"] = neu
+        carry = self._data.get("carry", {})
+        self._data["carry"] = {p["id"]: carry.get(p["id"], 0) for p in neu}
+        return True
 
     async def async_save(self) -> None:
         await self._store.async_save(self._data)

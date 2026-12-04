@@ -3,9 +3,9 @@
     "step": {
       "user": {
         "title": "Step 1 of 2: Who takes part?",
-        "description": "One person per line, at least two, at most six. The first letter is used as the mark in the plan. Everything can be changed later. {fehler}",
+        "description": "Everyone in the household already has a Home Assistant account. Take these users over as people automatically? Found: {benutzer}. New, renamed or removed users are followed along afterwards.",
         "data": {
-          "personen_text": "People"
+          "personen_auto": "Take people over from Home Assistant users"
         }
       },
       "aufgaben": {
@@ -14,13 +14,21 @@
         "data": {
           "tasks_text": "Tasks and points"
         }
+      },
+      "personen": {
+        "title": "Step 1 of 2: Who takes part?",
+        "description": "One person per line, at least two, at most six. The first letter is used as the mark in the plan. {fehler}",
+        "data": {
+          "personen_text": "People"
+        }
       }
     },
     "error": {
       "personen_fehler": "The list of people could not be parsed.",
       "name_leer": "The name must not be empty.",
       "namen_gleich": "The names must be different.",
-      "aufgaben_fehler": "The task list could not be parsed."
+      "aufgaben_fehler": "The task list could not be parsed.",
+      "zu_wenige_benutzer": "There are fewer than two Home Assistant users. Please switch this off and enter the names by hand."
     },
     "abort": {
       "single_instance_allowed": "A household plan already exists."
@@ -30,17 +38,19 @@
     "step": {
       "init": {
         "title": "Household plan settings",
-        "description": "People: one per line. Tasks: one per line as \"Name = points\". Existing entries keep their original value. {fehler}",
+        "description": "People: if the switch is on, they are taken from the Home Assistant users and the list below is not needed. If it is off, the list applies, one person per line. Tasks: one per line as \"Name = points\", half points as 0.5. Existing entries keep their value. Anyone who matches no user drops out of the list when you switch this on, but their entries stay stored. {fehler}",
         "data": {
-          "personen_text": "People (one per line)",
+          "personen_text": "People by hand (only if the switch is off)",
           "tasks_text": "Tasks and points",
-          "carry_mode": "Carry-over into the next month"
+          "carry_mode": "Carry-over into the next month",
+          "personen_auto": "Take people over from Home Assistant users"
         }
       }
     },
     "error": {
       "personen_fehler": "The list of people could not be parsed.",
-      "aufgaben_fehler": "The task list could not be parsed."
+      "aufgaben_fehler": "The task list could not be parsed.",
+      "zu_wenige_benutzer": "There are fewer than two Home Assistant users."
     }
   },
   "selector": {

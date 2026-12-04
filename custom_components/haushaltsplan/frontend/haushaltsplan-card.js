@@ -209,8 +209,11 @@ class HaushaltsplanBasis extends HTMLElement {
     if (menu) menu.hidden = true;
   }
 
-  // Menü zum Eintragen bzw. Leeren eines Feldes
-  _feldMenu(zielElement, aufgabeKey, datumIso, belegt, st) {
+  // Menü zu einem Feld: je Person eintragen oder einen Eintrag dieser Person
+  // entfernen. "vorwahl" ist das Kürzel, auf das getippt wurde. Genau diese
+  // Person steht dann mit ihrem Entfernen-Knopf ganz oben - wer auf "K" tippt,
+  // entfernt also K und nicht den zufällig jüngsten Eintrag.
+  _feldMenu(zielElement, aufgabeKey, datumIso, st, vorwahl) {
     const personen = st.attributes.personen || [];
     const aufgabe = (st.attributes.aufgaben || []).find(
       (a) => a.key === aufgabeKey
@@ -218,25 +221,46 @@ class HaushaltsplanBasis extends HTMLElement {
     const name = aufgabe ? aufgabe.name : aufgabeKey;
     const [, mon, tag] = datumIso.split("-");
 
+    const marken =
+      ((st.attributes.eintraege_pro_tag || {})[datumIso.slice(-2)] || {})[
+        aufgabeKey
+      ] || [];
+    const anzahl = (p) => marken.filter((k) => k === p.initial).length;
+
+    const eintragen = (p, i) =>
+      `<button data-person="${this._esc(p.name)}" style="border-color:${farbeVon(
+        i
+      )};color:${farbeVon(i)}">${this._esc(p.name)} eintragen</button>`;
+    const entfernen = (p, i) =>
+      `<button class="weg" data-entfernen="${this._esc(
+        p.name
+      )}" style="border-color:${farbeVon(i)};color:${farbeVon(i)}">${this._esc(
+        p.name
+      )}: einen entfernen${anzahl(p) > 1 ? ` (${anzahl(p)} da)` : ""}</button>`;
+
+    const vorne = vorwahl
+      ? personen.findIndex((p) => p.initial === vorwahl && anzahl(p) > 0)
+      : -1;
+
     const html =
       `<div class="menu-titel">${this._esc(name)} · ${tag}.${mon}.</div>` +
+      (vorne >= 0 ? entfernen(personen[vorne], vorne) : "") +
+      personen.map(eintragen).join("") +
       personen
-        .map(
-          (p, i) =>
-            `<button data-person="${this._esc(p.name)}" style="border-color:${
-              farbeVon(i)
-            };color:${farbeVon(i)}">${this._esc(p.name)} eintragen</button>`
-        )
-        .join("") +
-      (belegt ? `<button data-loeschen="1">Feld leeren</button>` : "");
+        .map((p, i) => (i !== vorne && anzahl(p) > 0 ? entfernen(p, i) : ""))
+        .join("");
 
     const menu = this._menuAufbauen(html, zielElement);
     if (!menu) return;
     menu.querySelectorAll("button").forEach((b) =>
       b.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        if (b.dataset.loeschen) {
-          this._ruf("entfernen", { aufgabe: aufgabeKey, datum: datumIso });
+        if (b.dataset.entfernen) {
+          this._ruf("entfernen", {
+            person: b.dataset.entfernen,
+            aufgabe: aufgabeKey,
+            datum: datumIso,
+          });
         } else {
           this._ruf("eintragen", {
             person: b.dataset.person,
@@ -284,7 +308,7 @@ class HaushaltsplanBasis extends HTMLElement {
     return gruppen
       .map(
         (g) =>
-          `<b style="color:${g.farbe}">${this._esc(g.initial)}${
+          `<b data-initial="${this._esc(g.initial)}" style="color:${g.farbe}">${this._esc(g.initial)}${
             g.anzahl > 1 ? `<i>${g.anzahl}</i>` : ""
           }</b>`
       )
@@ -368,6 +392,7 @@ class HaushaltsplanBasis extends HTMLElement {
         background: var(--papier); color: var(--tinte);
       }
       ${p} .menu button:active { background: var(--gruen-hell); }
+      ${p} .menu button.weg { border-style: dashed; }
     `;
   }
 }
@@ -584,7 +609,9 @@ class HaushaltsplanHeuteCard extends HaushaltsplanBasis {
         const chips = this._gruppiereMarken(marken, personen)
           .map(
             (g) =>
-              `<b class="marke" style="background:${g.farbe}" data-aufgabe="${this._esc(
+              `<b class="marke" style="background:${g.farbe}" data-initial="${this._esc(
+                g.initial
+              )}" data-aufgabe="${this._esc(
                 auf.key
               )}" title="${this._esc(g.initial)}: ${g.anzahl}x">${this._esc(
                 g.initial
@@ -733,7 +760,7 @@ class HaushaltsplanHeuteCard extends HaushaltsplanBasis {
     this.querySelectorAll("b.marke").forEach((m) =>
       m.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        this._feldMenu(m, m.dataset.aufgabe, datumIso, true, st);
+        this._feldMenu(m, m.dataset.aufgabe, datumIso, st, m.dataset.initial);
       })
     );
 
@@ -1005,12 +1032,13 @@ class HaushaltsplanWocheCard extends HaushaltsplanBasis {
       const zelle = ev.target.closest("td");
       if (!zelle || zelle.classList.contains("gesperrt")) return;
       ev.stopPropagation();
+      const marke = ev.target.closest("b[data-initial]");
       this._feldMenu(
         zelle,
         zelle.dataset.aufgabe,
         zelle.dataset.datum,
-        zelle.textContent.trim().length > 0,
-        st
+        st,
+        marke ? marke.dataset.initial : null
       );
     });
 
@@ -1145,12 +1173,13 @@ class HaushaltsplanCard extends HaushaltsplanBasis {
       const zelle = ev.target.closest("td");
       if (!zelle || zelle.classList.contains("zukunft")) return;
       ev.stopPropagation();
+      const marke = ev.target.closest("b[data-initial]");
       this._feldMenu(
         zelle,
         zelle.dataset.aufgabe,
         zelle.dataset.datum,
-        zelle.textContent.trim().length > 0,
-        st
+        st,
+        marke ? marke.dataset.initial : null
       );
     });
     this._menuVerdrahten();
